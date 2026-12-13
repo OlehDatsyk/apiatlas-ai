@@ -1,0 +1,52 @@
+# Local / self-hosted stack: PostgreSQL and the app (API + web UI on one port).
+#   docker compose up --build      -> http://localhost:8100
+# Secrets come from .env (copy .env.example; the Start App scripts generate one for you).
+# `docker compose down` keeps all data; `docker compose down -v` deletes the database.
+name: apiatlas-ai
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: apiatlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_DB: apiatlas
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apiatlas -d apiatlas"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://apiatlas:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}@db:5432/apiatlas
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
+      FRONTEND_URL: http://localhost:${AA_PORT:-8100}
+      BACKEND_URL: http://localhost:${AA_PORT:-8100}
+      # Plain http on localhost: allow the refresh cookie without the Secure flag.
+      COOKIE_SECURE: "false"
+      # Private, loopback and metadata addresses stay blocked. To test an API running on this computer,
+      # set TARGET_ALLOWLIST=host.docker.internal in .env and use http://host.docker.internal:<port>.
+      TARGET_ALLOWLIST: ${TARGET_ALLOWLIST:-}
+      OUTBOUND_MODE: ${OUTBOUND_MODE:-any_public}
+    mem_limit: 1g
+    pids_limit: 256
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${AA_PORT:-8100}:8000"
+
+volumes:
+  pgdata:
