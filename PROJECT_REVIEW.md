@@ -72,4 +72,4 @@ concurrency limit protects the server's own connections.
 - Mock URLs are bearer capabilities; there is no per-mock authentication.
 - AI suggestions are validated against the spec but can still be unhelpful; they stay labelled.
 - AI providers were exercised only with mocked clients; the first real-key run should be watched.
-- The Render free database expires after 30 days.
+- The Render free database (created 2026-12-14 for https://apiatlas-ai.onrender.com) expires after 30 days, around 2027-01-13.

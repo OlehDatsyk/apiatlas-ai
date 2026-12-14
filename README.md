@@ -6,9 +6,10 @@ refuses internal networks, write tests with assertions, spin up mock APIs, and a
 
 FastAPI + PostgreSQL backend, React + TypeScript frontend, one Docker image.
 
-> **Live deployment:** not deployed yet. `render.yaml` is a ready free-tier Blueprint; see
-> [INSTRUCTION.md](INSTRUCTION.md#deploy-to-render-free). This line will carry the URL once a deployment has
-> been verified.
+> **Live deployment:** https://apiatlas-ai.onrender.com — Render free tier, deployed from `render.yaml` on
+> 2026-12-14 and verified with the 22-check smoke test. It sleeps after 15 minutes without traffic, so the first
+> request can take about a minute. The public site runs with `OUTBOUND_MODE=allowlist` and no approved hosts: it
+> can call its own mock APIs only. Its free database expires around 2027-01-13.
 
 ## Features
 
